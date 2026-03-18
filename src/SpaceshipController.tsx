@@ -16,18 +16,23 @@ export function SpaceshipController({
   const setY = useRef<ReturnType<typeof gsap.quickSetter>>(null);
   const setTilt = useRef<ReturnType<typeof gsap.quickSetter>>(null);
 
+  const rolling = useRef(false);
   const cumulativeRoll = useRef(0);
 
   useEffect(() => {
     const handleClick = () => {
-      if (!spaceshipRef.current) return;
+      if (!spaceshipRef.current || rolling.current) return;
 
+      rolling.current = true;
       cumulativeRoll.current += Math.PI * 2;
 
       gsap.to(spaceshipRef.current.rotation, {
         x: cumulativeRoll.current,
         duration: 1,
         ease: "power2.inOut",
+        onComplete: () => {
+          rolling.current = false;
+        },
       });
     };
 
